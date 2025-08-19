@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baufinanzierungsrechner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f7f9fc;
+      color: #222;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h2 { margin-top: 0; }
+    label {
+      font-size: 14px;
+      margin-bottom: 6px;
+      display: block;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      background: #0056d6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #003f9e; }
+    .results {
+      margin-top: 10px;
+    }
+    .results div {
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f1f6ff;
+      border-radius: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .note {
+      font-size: 12px;
+      color: #666;
+      margin-top: 20px;
+    }
+    @media(max-width: 800px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Eingaben -->
+    <div class="card">
+      <h2>Eingaben</h2>
+      <label>Bundesland</label>
+      <select id="bundesland">
+        <option value="0.035">Bayern (3,5 % Grunderwerbsteuer)</option>
+        <option value="0.06">NRW (6 %)</option>
+        <option value="0.065">Brandenburg (6,5 %)</option>
+        <option value="0.05">Niedersachsen (5 %)</option>
+        <option value="0.055">Saarland (5,5 %)</option>
+      </select>
+
+      <label>Kaufpreis (€)</label>
+      <input type="number" id="kaufpreis" value="300000">
+
+      <label>Eigenkapital (€)</label>
+      <input type="number" id="eigenkapital" value="50000">
+
+      <label>Maklerprovision (%)</label>
+      <input type="number" id="makler" value="3.57">
+
+      <label>Zinssatz p.a. (%)</label>
+      <input type="number" id="zins" value="3.5">
+
+      <label>Anfänglicher Tilgungssatz (%)</label>
+      <input type="number" id="tilgung" value="2">
+
+      <label>Zinsbindung (Jahre)</label>
+      <select id="zinsbindung">
+        <option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>30</option>
+      </select>
+
+      <button onclick="berechnen()">Ergebnisse anzeigen</button>
+    </div>
+
+    <!-- Ergebnisse -->
+    <div class="card">
+      <h2>Ergebnisse</h2>
+      <div class="results">
+        <div><b>Nebenkosten gesamt:</b> <span id="nebenkosten">-</span> €</div>
+        <div><b>Nettodarlehensbetrag:</b> <span id="darlehen">-</span> €</div>
+        <div><b>Monatliche Rate:</b> <span id="rate">-</span> €</div>
+        <div><b>Restschuld nach Zinsbindung:</b> <span id="restschuld">-</span> €</div>
+      </div>
+      <div class="note">
+        Hinweis: Diese Berechnung ist ein Beispiel und ersetzt keine individuelle Finanzberatung.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function berechnen() {
+      const kaufpreis = parseFloat(document.getElementById('kaufpreis').value);
+      const eigenkapital = parseFloat(document.getElementById('eigenkapital').value);
+      const makler = parseFloat(document.getElementById('makler').value) / 100;
+      const bundesland = parseFloat(document.getElementById('bundesland').value);
+      const zins = parseFloat(document.getElementById('zins').value) / 100;
+      const tilgung = parseFloat(document.getElementById('tilgung').value) / 100;
+      const zinsbindung = parseInt(document.getElementById('zinsbindung').value);
+
+      // Nebenkosten
+      const maklerkosten = kaufpreis * makler;
+      const notar = kaufpreis * 0.015;
+      const grunderwerb = kaufpreis * bundesland;
+      const nebenkosten = maklerkosten + notar + grunderwerb;
+
+      // Darlehensbetrag
+      const darlehen = kaufpreis + nebenkosten - eigenkapital;
+
+      // Annuität
+      const annuitaet = (zins + tilgung) * darlehen;
+      const monatlicheRate = annuitaet / 12;
+
+      // Restschuld nach Zinsbindung
+      const r = zins / 12;
+      const n = zinsbindung * 12;
+      let rest = darlehen;
+      for (let i = 0; i < n; i++) {
+        let zinsAnteil = rest * r;
+        let tilgungAnteil = monatlicheRate - zinsAnteil;
+        rest -= tilgungAnteil;
+      }
+
+      // Ausgabe
+      document.getElementById('nebenkosten').innerText = nebenkosten.toFixed(2).toLocaleString("de-DE");
+      document.getElementById('darlehen').innerText = darlehen.toFixed(2).toLocaleString("de-DE");
+      document.getElementById('rate').innerText = monatlicheRate.toFixed(2).toLocaleString("de-DE");
+      document.getElementById('restschuld').innerText = rest.toFixed(2).toLocaleString("de-DE");
+    }
+  </script>
+</body>
+</html>
